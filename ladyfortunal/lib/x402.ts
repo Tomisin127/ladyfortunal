@@ -3,11 +3,10 @@ import { HTTPFacilitatorClient } from "@x402/core/http"
 import { ExactEvmScheme } from "@x402/evm/exact/server"
 import { builderCodeResourceServerExtension } from "@x402/extensions/builder-code"
 import { bazaarResourceServerExtension } from "@x402/extensions/bazaar"
-import { createFacilitatorConfig } from "@coinbase/x402"
 
 /**
  * Base mainnet network id (CAIP-2).
- * USDC payments settle here through the Coinbase CDP facilitator.
+ * USDC payments settle here through the PayAI facilitator.
  */
 export const BASE_MAINNET = "eip155:8453" as const
 
@@ -22,23 +21,14 @@ export const PAY_TO_ADDRESS = "0x88a4CDea106f18e919613a4EAeD8efdb2183E9ea" as co
 export const BUILDER_CODE = "bc_6qzccf83" as const
 
 /**
- * Price per purchase, expressed in USD. The CDP facilitator resolves "$" prices
- * to USDC on Base mainnet.
+ * Price per purchase, expressed in USD and resolved to USDC by PayAI.
  */
 export const PRICE = "$0.01" as const
 
-if (!process.env.CDP_API_KEY_ID || !process.env.CDP_API_KEY_SECRET) {
-  // Surfaced at request time so the route returns a clear 500 instead of a cryptic auth error.
-  console.error("[v0] Missing CDP_API_KEY_ID / CDP_API_KEY_SECRET — required for the CDP facilitator on mainnet.")
-}
-
-/**
- * The Coinbase CDP facilitator config (mainnet). It is authenticated with the
- * CDP API key pair and is what makes the endpoint discoverable through the Bazaar.
- */
-const facilitatorConfig = createFacilitatorConfig(process.env.CDP_API_KEY_ID, process.env.CDP_API_KEY_SECRET)
-
-const facilitatorClient = new HTTPFacilitatorClient(facilitatorConfig)
+/** PayAI's public facilitator endpoint; no application API key is required. */
+const facilitatorClient = new HTTPFacilitatorClient({
+  url: "https://facilitator.payai.network",
+})
 
 /**
  * Shared x402 resource server:
